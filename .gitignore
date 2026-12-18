@@ -1,0 +1,75 @@
+# Dependencies
+node_modules/
+
+# Expo / Metro
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+.metro-health-check*
+
+# Generated native projects (Continuous Native Generation)
+/ios
+/android
+.kotlin/
+
+# Build outputs
+/build
+*.apk
+*.aab
+*.ipa
+*.tsbuildinfo
+
+# Test and QA outputs (reproducible)
+coverage/
+test-results/
+playwright-report/
+.review-staging/
+/REVIEW-*/
+/REVIEW-*.zip
+expo-go-qr-*.png
+*.webm
+
+# Local databases and user backups
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+*.kesfiyat
+# eski sürümlerin yedek uzantısı (kullanıcı verisi; repoya girmemeli)
+*.ustacep
+
+# Secrets and signing material
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+credentials.json
+google-services.json
+GoogleService-Info.plist
+
+# Logs and temporary files
+*.log
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.tmp
+*.orig.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local AI tool settings
+.claude/
+# generic Expo agent template, kept locally only
+AGENTS.md
