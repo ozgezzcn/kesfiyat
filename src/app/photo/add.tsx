@@ -8,6 +8,7 @@ import { Icon, type IconName } from '../../components/ui/Icon';
 import { getJob } from '../../database/repositories/core';
 import { useRepo } from '../../database/DatabaseProvider';
 import { useDbQuery } from '../../database/useDbQuery';
+import { importSamplePhoto } from '../../demo';
 import { pickPhoto } from '../../features/photos/pickPhoto';
 import { importPickedPhoto } from '../../features/photos/usePhotoImport';
 import { usePreferences } from '../../store/preferences';
@@ -29,6 +30,26 @@ export default function AddPhotoSheet() {
   const job = useDbQuery((c) => getJob(c, jobId), `photo-add:${jobId}`);
   const [busy, setBusy] = useState<null | 'pick' | 'save'>(null);
   const [message, setMessage] = useState<string | null>(null);
+
+  const finish = (res: Awaited<ReturnType<typeof importPickedPhoto>>) => {
+    setBusy(null);
+    if (!res.ok) {
+      setMessage(res.message);
+      return;
+    }
+    bump();
+    goBack();
+    router.push({ pathname: '/photo/[id]', params: { id: res.photoId } });
+    if (res.warnings.length) showToast({ text: 'Küçük önizleme oluşturulamadı; fotoğraf güvenle kaydedildi.' });
+  };
+
+  /** Yalnızca web demo: depodaki örnek mutfak fotoğrafı (kişisel fotoğraf yüklemeden deneme) */
+  const pickSample = async () => {
+    if (busy || !importSamplePhoto) return;
+    setMessage(null);
+    setBusy('save');
+    finish(await importSamplePhoto(ctx, jobId));
+  };
 
   const start = async (source: 'camera' | 'library') => {
     if (busy) return;
@@ -57,16 +78,7 @@ export default function AddPhotoSheet() {
       return;
     }
     setBusy('save');
-    const res = await importPickedPhoto(ctx, jobId, r.asset);
-    setBusy(null);
-    if (!res.ok) {
-      setMessage(res.message);
-      return;
-    }
-    bump();
-    goBack();
-    router.push({ pathname: '/photo/[id]', params: { id: res.photoId } });
-    if (res.warnings.length) showToast({ text: 'Küçük önizleme oluşturulamadı; fotoğraf güvenle kaydedildi.' });
+    finish(await importPickedPhoto(ctx, jobId, r.asset));
   };
 
   const j = job.status === 'ready' ? job.data : null;
@@ -91,6 +103,7 @@ export default function AddPhotoSheet() {
         <>
           <Option icon="camera" label="Kamera ile çek" sub="Çektiğiniz fotoğraf bu işe kaydedilir" disabled={!j || !!busy} onPress={() => void start('camera')} />
           <Option icon="image" label="Galeriden seç" sub="Telefonunuzdaki bir fotoğrafı ekleyin" disabled={!j || !!busy} onPress={() => void start('library')} />
+          {importSamplePhoto ? <Option icon="layers" label="Örnek mutfak fotoğrafı" sub="Demo: kendi fotoğrafınızı yüklemeden deneyin" disabled={!j || !!busy} onPress={() => void pickSample()} /> : null}
         </>
       )}
       {message ? (

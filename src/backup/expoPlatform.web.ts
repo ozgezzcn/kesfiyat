@@ -13,7 +13,8 @@ import { backupDatabaseAsync, deleteDatabaseAsync, deserializeDatabaseAsync, ope
 import { Database, type SqlDriver, type SqlParam } from '../database/database';
 import { appRawDatabase, DATABASE_NAME } from '../database/expoDriver';
 import { LEGACY_BACKUP_EXT, type KeyValueStorage } from '../compat/legacyBrand';
-import { WEB_KEY_PREFIX, webLocalStorage } from '../store/webStorage';
+import { webFileStorage } from '../store/webFileStorage';
+import { WEB_KEY_PREFIX } from '../store/webStorage';
 import { BackupError } from './errors';
 import { BACKUP_EXT } from './manifest';
 import type { BackupSource } from './restore';
@@ -22,7 +23,7 @@ import type { BackupFs, BackupPlatform, OpenedDb, ReadHandle, WriteHandle } from
 
 const PHOTO_KEY = `${WEB_KEY_PREFIX}webfs:`;
 const ls = (): KeyValueStorage => {
-  const s = webLocalStorage();
+  const s = webFileStorage();
   if (!s) throw new BackupError('IO', 'Tarayıcı depolaması kullanılamıyor.');
   return s;
 };

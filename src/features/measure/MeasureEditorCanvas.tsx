@@ -7,8 +7,8 @@
  * - Tutamaç, çizgi kalınlığı ve etiket ekranda sabit boyutta (zoom'dan bağımsız); dokunma alanı görselden büyük.
  * - İkinci parmak / iptal edilen hareket veri yazmaz: sürükleme geri alınır.
  */
-import { forwardRef, memo, useEffect, useImperativeHandle, useMemo, useState } from 'react';
-import { Image, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { forwardRef, memo, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { Image, Platform, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import { GestureDetector, useExclusiveGestures, usePanGesture, usePinchGesture, useSimultaneousGestures, useTapGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedProps, useAnimatedStyle, useDerivedValue, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import Svg, { Circle, Line } from 'react-native-svg';
@@ -386,6 +386,30 @@ export const MeasureEditorCanvas = forwardRef<MeasureEditorCanvasHandle, Measure
     },
   });
 
+  // YALNIZCA WEB: fare tekerleği / izleme dörtgeni kıstırma (ctrl+tekerlek) ile imleç noktasında yakınlaştırma.
+  // Aynı zoomAt + clampTransform geometrisi; native'de bu blok çalışmaz (iki parmak hareketi kullanılır).
+  const surface = useRef<unknown>(null);
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    type WheelEv = { deltaY: number; deltaMode: number; ctrlKey: boolean; clientX: number; clientY: number; preventDefault(): void };
+    type El = { getBoundingClientRect(): { left: number; top: number }; addEventListener(t: 'wheel', f: (e: WheelEv) => void, o: { passive: boolean }): void; removeEventListener(t: 'wheel', f: (e: WheelEv) => void): void };
+    const el = surface.current as El | null;
+    if (!el?.addEventListener) return;
+    const onWheel = (e: WheelEv) => {
+      e.preventDefault();
+      const px = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+      const factor = Math.exp(-px * (e.ctrlKey ? 0.01 : 0.0025));
+      const r = el.getBoundingClientRect();
+      const t = zoomAt({ scale: scale.value, tx: tx.value, ty: ty.value }, { x: e.clientX - r.left, y: e.clientY - r.top }, factor, minScale.value, minScale.value * MAX_ZOOM);
+      const c = clampTransform(t, image, { width: vw.value, height: vh.value });
+      scale.set(c.scale);
+      tx.set(c.tx);
+      ty.set(c.ty);
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [image, scale, tx, ty, minScale, vw, vh, view]);
+
   const taps = useExclusiveGestures(doubleTap, tap);
   const gesture = useSimultaneousGestures(onePan, twoPan, pinch, taps);
 
@@ -408,7 +432,7 @@ export const MeasureEditorCanvas = forwardRef<MeasureEditorCanvasHandle, Measure
 
   return (
     <GestureDetector gesture={gesture}>
-      <View style={styles.fill} onLayout={onLayout} accessibilityLabel="Ölçü fotoğrafı" accessibilityHint="İki parmakla yakınlaştırın. Ölçü ekle modunda iki nokta arasını sürükleyin.">
+      <View ref={surface as never} style={styles.fill} onLayout={onLayout} accessibilityLabel="Ölçü fotoğrafı" accessibilityHint="İki parmakla yakınlaştırın. Ölçü ekle modunda iki nokta arasını sürükleyin.">
         {view ? (
           <>
             <Animated.View style={[styles.origin, { width: image.width * fitScale, height: image.height * fitScale }, imageStyle]}>

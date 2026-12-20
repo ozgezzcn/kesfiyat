@@ -4,6 +4,7 @@ node_modules/
 # Expo / Metro
 .expo/
 dist/
+dist-demo/
 web-build/
 expo-env.d.ts
 .metro-health-check*
@@ -73,3 +74,6 @@ Thumbs.db
 .claude/
 # generic Expo agent template, kept locally only
 AGENTS.md
+
+# Wrangler yerel önbelleği (web demo yayını)
+.wrangler/

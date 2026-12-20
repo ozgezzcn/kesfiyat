@@ -5,6 +5,14 @@
 Keşfiyat is an offline-first mobile application for tradespeople and small service businesses. It connects
 photo-based manual measurements, quotations, payments and installation planning in a single workflow.
 
+<p align="center">
+  <a href="https://kesfiyat.kesfiyat.workers.dev"><img src="docs/images/try-live-demo.svg" alt="Try Live Demo" width="232" height="52"></a>
+</p>
+<p align="center">
+  <strong>Try Keşfiyat directly in your browser.</strong><br>
+  No installation or sign-up required. <sub>(<a href="https://kesfiyat.kesfiyat.workers.dev">kesfiyat.kesfiyat.workers.dev</a>)</sub>
+</p>
+
 ## Overview
 
 The app is built for kitchen fitters, carpenters and similar trades. They visit a site, take measurements,
@@ -58,6 +66,37 @@ measurement becomes a 14,700.00 TRY quote line. The approved quote totals 23,040
 
 <sub>Screenshots are web previews of the app (React Native Web, 390 × 844), not photos of a phone. They use
 fictional sample data and a CC0 kitchen photo.</sub>
+
+## Live demo
+
+The [live demo](https://kesfiyat.kesfiyat.workers.dev) is the same application code, built for the browser with Expo Web and
+published as static files.
+
+- **Interactive browser demo**: the real screens, repositories and finance engine, not a recording or a mock-up.
+- **Fictional sample data**: a sample business with customers, jobs, measurements, quotes and payments is created
+  on the first visit. Please do not enter real customer or financial information.
+- **Local browser storage**: data stays in your browser (SQLite compiled to WebAssembly on the Origin Private
+  File System, photos in IndexedDB). Nothing is sent to a server; there is no backend and no analytics.
+- **Mobile and desktop support**: phones open the app full screen; on a desktop browser it runs inside a phone
+  frame next to a short introduction.
+- **Resettable demo environment**: *Reset Demo* on desktop, or *Ayarlar → Demo verilerini sıfırla* in the app,
+  restores the sample data. Only this demo's data is removed.
+- **Turkish application interface**: the introduction page is in English, the app itself is in Turkish.
+
+How the web demo differs from the native app:
+
+| | Native app (Expo, iOS and Android) | Web demo |
+|---|---|---|
+| Database | SQLite file on the device | SQLite (WebAssembly) on the browser's Origin Private File System |
+| Photos | Camera or gallery | Browser file picker, or the bundled sample kitchen photo |
+| Quote PDF | Generated with `expo-print` and shared from the share sheet | Browser print dialog (*Save as PDF*) |
+| Call, WhatsApp, directions | Open the phone app | Disabled; the demo explains why |
+| Data | Stays on the device until deleted | Stays in this browser profile; clearing site data removes it |
+| Sessions | One app | One browser tab at a time (a second tab shows a message instead of opening the database) |
+
+The demo needs a browser that provides the Origin Private File System, such as current Chrome, Edge, Firefox
+or Safari. Some private or restricted browsing modes do not, and the demo then says so instead of loading.
+Demo-only code is excluded from the native bundles.
 
 ## Key features
 
@@ -140,6 +179,13 @@ The domain folder has no React Native imports and is covered by plain unit tests
 contain no SQL; they pass repository functions to the query and action hooks. Native services such as the file system, printing and sharing sit behind small platform adapters,
 so the backup and photo logic also runs in Node during tests.
 
+The web demo is a thin layer on top of the same code. Demo modules live in `src/demo/` and are reached only
+through `.web.ts` platform files when `EXPO_PUBLIC_DEMO_MODE=true`, so the native bundles do not contain them.
+The layer seeds the sample data through the production repositories, adds the desktop introduction page and an
+accessible web dialog, and guards actions that would leave the browser. The build scripts are in
+`scripts/demo/`, including a Metro asset plugin that publishes package assets under `/assets/vendor/`, because
+Wrangler does not upload folders named `node_modules`.
+
 ## Data integrity and financial calculations
 
 A countertop measured at `420 cm` and priced at `3,500.00 TRY` per metre:
@@ -206,6 +252,7 @@ so before exporting.
 | Gestures and animation | react-native-gesture-handler, react-native-reanimated, react-native-svg |
 | Photos, PDF, sharing | expo-image-picker, expo-image-manipulator, expo-print, expo-sharing |
 | Tests | Jest (jest-expo), React Native Testing Library, Node's built-in `node:sqlite` |
+| Web demo | Expo Web, expo-sqlite (wa-sqlite WebAssembly on OPFS), Cloudflare Workers static assets |
 | Visual review | Expo Web + Playwright (playwright-core with a locally installed Chrome or Edge) |
 
 ## Getting started
@@ -223,6 +270,17 @@ npm run lan        # same, reachable from a phone on the local network
 ```
 
 Scan the QR code in the terminal with Expo Go on Android, or with the camera on an iPhone.
+
+Web demo:
+
+```bash
+npm run demo:web      # Expo Web development server in demo mode (port 8085)
+npm run demo:export   # production web build in dist-demo/ (not committed)
+npm run demo:serve    # serves dist-demo/ locally with the same headers and routing as the hosted demo
+```
+
+The hosted demo is deployed from `dist-demo/` as an assets-only Cloudflare Worker
+(`npx wrangler@4 deploy --config scripts/demo/wrangler.jsonc`). It has no Worker script and no backend.
 
 The app uses only modules that ship with Expo Go, so the whole workflow is meant to run there. Testing on a
 phone so far has been manual and partial; see [Current limitations](#current-limitations) for what has not been
@@ -258,15 +316,31 @@ one flow at a time in a single browser. The flows cover:
 On the web, browser-based adapters replace the file system, file picker, camera and share sheet. PDFs are
 printed from the production template with Chromium instead of `expo-print`.
 
-Results of the last full verification (18 December 2026):
+The web demo has its own checks, which run against the production build (`npm run demo:export`), either served
+locally by `npm run demo:serve` or at the hosted URL. Response headers are never added by the test browser.
+
+```bash
+node scripts/demo/verify-assets.mjs --base=<url>   # every file: HTTP 200, same SHA-256 as the build; WASM type and bytes
+node scripts/demo/e2e.mjs --base=<url>             # Playwright: Chromium and Firefox, mobile and desktop, light and dark
+node scripts/demo/perf.mjs --base=<url>            # first-open timing, cold and warm
+```
+
+The end-to-end run covers the sample job, a new customer and job, the sample photo, measurements with units,
+undo and redo, adding a measurement to a quote, the PDF preview, approval and deposit, installation planning,
+persistence after reload, reset, isolation between browser profiles, and a second tab. It fails on any console
+error or warning.
+
+Results of the last full verification (20 December 2026):
 
 | Check | Result |
 |---|---|
-| TypeScript, ESLint, Expo Doctor (20 checks) | passed |
-| Jest | 777 passed, 3 skipped (performance) |
+| TypeScript, ESLint, Expo Doctor (20 checks), `expo install --check` | passed |
+| Jest | 809 passed, 3 skipped (performance) |
 | Performance benchmarks | 3 passed (Node, synthetic data) |
-| Visual review (Expo Web, light and dark) | All 18 flows passed across verification runs |
-| iOS and Android production export | bundles built |
+| Visual review (Expo Web, light and dark) | All 18 flows passed across verification runs (18 December 2026) |
+| iOS and Android production export | bundles built; no web demo code in them |
+| Web demo assets at the hosted URL (`verify-assets`) | 8 of 8 checks passed |
+| Web demo end-to-end at the hosted URL (Chromium and Firefox) | 50 of 50 steps passed, no console errors or warnings |
 
 A production export only checks that the JavaScript bundles build. It is not a native build. **This
 verification did not include testing on a physical device or an emulator.**
@@ -282,6 +356,11 @@ verification did not include testing on a physical device or an emulator.**
   from databases created before the current identifiers were introduced. On the web they are replaced by
   test adapters.
 - The user interface is available in Turkish only.
+- The web demo was checked by hand on one iPhone in Safari (opening the demo, a measurement, creating a customer,
+  data after reload). Automated browser tests do not cover Safari: the WebKit build available to the test
+  setup on Windows has no Origin Private File System. Other phones and tablets have not been tested.
+- The web demo keeps its data in one browser profile. Clearing site data, or a browser that removes storage,
+  resets it to the sample data.
 
 ## Third-party acknowledgements
 

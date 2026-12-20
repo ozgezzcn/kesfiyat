@@ -54,9 +54,12 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "test": "jest",
-    "doctor": "expo-doctor",
+    "doctor": "npx expo-doctor",
     "check": "npm run typecheck && npm run lint && npm test",
-    "review:visual": "node scripts/review-visual/run.mjs"
+    "review:visual": "node scripts/review-visual/run.mjs",
+    "demo:web": "node scripts/demo/dev.mjs",
+    "demo:export": "node scripts/demo/export.mjs",
+    "demo:serve": "node scripts/demo/serve.mjs"
   },
   "private": true,
   "jest": {

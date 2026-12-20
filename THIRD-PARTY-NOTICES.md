@@ -13,10 +13,11 @@ This repository includes the following third-party assets. npm dependencies are 
 
 - Rendered through `@expo/vector-icons/Feather` (Feather by Cole Bemis, MIT License).
 
-## Test photo (visual QA only)
+## Sample and test photo
 
 - File: `scripts/review-visual/fixtures/kitchen.jpg` (1280 × 853, JPEG). Input for the automated visual QA
-  scenario; it is not part of the app or its bundles.
+  scenario, and the sample photo of the web demo (bundled only in the web demo build, `npm run demo:export`).
+  It is not part of the native app bundles.
 - Source: https://commons.wikimedia.org/wiki/File:Blue_white_kitchen_interior_(Unsplash).jpg
   (original: https://unsplash.com/photos/kdwahpWYfQo, author NeONBRAND)
 - License: CC0 1.0 Universal (Public Domain Dedication) — https://creativecommons.org/publicdomain/zero/1.0/

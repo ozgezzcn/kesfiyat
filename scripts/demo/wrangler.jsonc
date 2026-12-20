@@ -1,0 +1,20 @@
+// Keşfiyat web demo — Cloudflare Workers Static Assets (yalnızca statik varlık; Worker betiği YOK, backend YOK).
+//   npm run demo:export
+//   npx wrangler@4 deploy --config scripts/demo/wrangler.jsonc
+// Yollar bu dosyaya göredir. Başlıklar dist-demo/_headers dosyasından gelir (scripts/demo/pagesConfig.mjs üretir).
+// - not_found_handling "single-page-application": dosyası olmayan yollar (/job/j43 gibi) 200 + /index.html.
+// - Betik olmadığı için istekler Workers ücretsiz istek kotasına yazılmaz ("Requests to static assets are free
+//   and unlimited"); 100 _headers kuralı, 20.000 dosya, dosya başına 25 MiB.
+// - Wrangler varlık yüklemesinde node_modules klasörlerini atlar: paket varlıkları dışa aktarımda /assets/vendor/
+//   altına yazılır (scripts/demo/assetPathPlugin.js).
+{
+  "name": "kesfiyat",
+  "compatibility_date": "2026-12-20",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "../../dist-demo",
+    "not_found_handling": "single-page-application",
+    "html_handling": "auto-trailing-slash"
+  }
+}

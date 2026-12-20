@@ -13,6 +13,7 @@ import { Icon, type IconName } from '../../components/ui/Icon';
 import { ListGroup, ListRow } from '../../components/ui/ListGroup';
 import { Screen } from '../../components/ui/Screen';
 import { getCompany } from '../../database/repositories/core';
+import { DemoSettingsSection } from '../../demo';
 import { useDbQuery } from '../../database/useDbQuery';
 import { goBack } from '../../navigation/goBack';
 import { usePreferences, type ThemePreference } from '../../store/preferences';
@@ -105,6 +106,8 @@ export function SettingsScreen() {
           <Icon name="chevron-right" size={20} color={colors.text3} />
         </ListRow>
       </ListGroup>
+
+      {DemoSettingsSection ? <DemoSettingsSection /> : null}
 
       <SectionTitle title="Hakkında" />
       <ListGroup inset={space[4] + 20 + space[3]}>

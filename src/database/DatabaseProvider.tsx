@@ -56,16 +56,18 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   });
 }
 
-async function openReady(): Promise<RepoContext> {
+async function openReady(afterOpen?: (ctx: RepoContext) => Promise<void>): Promise<RepoContext> {
   const db = await openAppDatabase();
+  const ctx: RepoContext = { db, clock: systemClock };
   try {
     await migrate(db);
+    if (afterOpen) await afterOpen(ctx);
   } catch (e) {
     // Başarısız geçiş transaction içinde geri alınır; bağlantı açık bırakılmaz (Tekrar dene temiz başlar)
     await db.close().catch(() => undefined);
     throw e;
   }
-  return { db, clock: systemClock };
+  return ctx;
 }
 
 /**
@@ -78,6 +80,7 @@ export function DatabaseProvider({
   renderError,
   timeoutMs = STARTUP_TIMEOUT_MS,
   recover = recoverAtStartup,
+  afterOpen,
 }: {
   children: ReactNode;
   fallback: ReactNode;
@@ -85,6 +88,8 @@ export function DatabaseProvider({
   timeoutMs?: number;
   /** Açılış öncesi yarım geri yükleme toparlama (test için değiştirilebilir) */
   recover?: () => Promise<void>;
+  /** Geçişlerden sonra, ekranlar açılmadan önce. Yalnızca web demo verir (örnek veri); native uygulamada yok. */
+  afterOpen?: (ctx: RepoContext) => Promise<void>;
 }) {
   const [state, setState] = useState<DbState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
@@ -103,7 +108,7 @@ export function DatabaseProvider({
     const opening = (async () => {
       await prior;
       await recover();
-      return openReady();
+      return openReady(afterOpen);
     })();
     previous.current = (async () => {
       try {
@@ -130,7 +135,7 @@ export function DatabaseProvider({
     return () => {
       alive = false;
     };
-  }, [attempt, timeoutMs, recover]);
+  }, [attempt, timeoutMs, recover, afterOpen]);
   const retry = useCallback(() => {
     setState({ status: 'loading' });
     setAttempt((n) => n + 1);
@@ -138,13 +143,13 @@ export function DatabaseProvider({
   const ctx = state.status === 'ready' ? state.ctx : null;
   const reload = useCallback(async () => {
     try {
-      const next = await openReady();
+      const next = await openReady(afterOpen);
       setState({ status: 'ready', ctx: next });
       bumpData();
     } catch (e) {
       setState({ status: 'error', message: e instanceof Error ? e.message : String(e) });
     }
-  }, [bumpData]);
+  }, [bumpData, afterOpen]);
   const control = useMemo<DataControl | null>(() => (ctx ? { live: () => ({ db: ctx.db, quiesceAndClose: () => ctx.db.close() }), reload } : null), [ctx, reload]);
   if (state.status === 'loading') return fallback;
   if (state.status === 'error') return renderError(state.message, retry);

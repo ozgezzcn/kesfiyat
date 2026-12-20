@@ -6,14 +6,15 @@
  * Bu bir SİMÜLASYONDUR: native dosya sistemi, MD5 doğrulaması ve ImageManipulator davranışını test etmez.
  */
 import type { KeyValueStorage } from '../../compat/legacyBrand';
-import { WEB_KEY_PREFIX, webLocalStorage } from '../../store/webStorage';
+import { webFileStorage } from '../../store/webFileStorage';
+import { WEB_KEY_PREFIX } from '../../store/webStorage';
 import type { ImageDeriver, PhotoFiles } from './photoImport';
 
 const KEY = `${WEB_KEY_PREFIX}webfs:`;
 const DIR = `${WEB_KEY_PREFIX}webdir:`;
 
 const store = (): KeyValueStorage => {
-  const s = webLocalStorage();
+  const s = webFileStorage();
   if (!s) throw new Error('Tarayıcı depolaması kullanılamıyor.');
   return s;
 };

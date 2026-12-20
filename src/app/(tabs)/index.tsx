@@ -19,6 +19,7 @@ import { formatDateWithWeekday } from '../../domain/dates/dates';
 import { ReceivableRow } from '../../features/finance/ReceivableRow';
 import { HomeSummary } from '../../features/home/HomeSummary';
 import { QuickActions } from '../../features/home/QuickActions';
+import { DemoBadge } from '../../demo';
 import { TodayPlan } from '../../features/home/TodayPlan';
 import { useToday } from '../../hooks/useToday';
 import { hit, radius, space } from '../../theme/tokens';
@@ -111,6 +112,7 @@ export default function Home() {
             <AppText variant="subhead" weight="medium" tone="secondary" numberOfLines={1} style={{ flexShrink: 1 }}>
               {formatDateWithWeekday(today)}
             </AppText>
+            {DemoBadge ? <DemoBadge /> : null}
           </View>
           <Greeting text={greeting(Number(now.time.slice(0, 2)))} name={firstName} />
           {company?.name ? (

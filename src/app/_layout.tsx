@@ -12,6 +12,7 @@ import { AppText } from '../components/ui/AppText';
 import { Button } from '../components/ui/Button';
 import { ToastHost } from '../components/ui/Toast';
 import { DatabaseProvider, useRepo } from '../database/DatabaseProvider';
+import { DEMO_SHOWCASE, DemoDialogsOnly, DemoOverlays, DemoShowcase, demoDatabaseHooks, describeStartupError } from '../demo';
 import { LaunchOverlay } from '../features/launch/LaunchOverlay';
 import { recoverPhotos } from '../features/photos/usePhotoImport';
 import { space } from '../theme/tokens';
@@ -89,6 +90,12 @@ export default function RootLayout() {
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg }}>
             <ActivityIndicator color={colors.primary} />
           </View>
+        ) : DEMO_SHOWCASE && DemoShowcase ? (
+          // Yalnızca web demo, masaüstü: tanıtım sayfası. Veritabanını açmaz; uygulama telefon önizlemesinde çalışır.
+          <>
+            <DemoShowcase />
+            <Settled onSettled={settle} />
+          </>
         ) : (
           <DatabaseProvider
             fallback={
@@ -96,9 +103,12 @@ export default function RootLayout() {
                 <ActivityIndicator color={colors.primary} />
               </Centered>
             }
+            recover={demoDatabaseHooks?.beforeOpen}
+            afterOpen={demoDatabaseHooks?.afterOpen}
             renderError={(m, retry) => (
               <>
-                <DbError message={m} onRetry={retry} />
+                <DbError message={describeStartupError(m)} onRetry={retry} />
+                {DemoDialogsOnly ? <DemoDialogsOnly /> : null}
                 <Settled onSettled={settle} />
               </>
             )}
@@ -114,6 +124,7 @@ export default function RootLayout() {
             </Stack>
             <PhotoRecovery />
             <ToastHost />
+            {DemoOverlays ? <DemoOverlays /> : null}
             <Settled onSettled={settle} />
           </DatabaseProvider>
         )}

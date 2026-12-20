@@ -7,11 +7,13 @@ import { hit, radius, space } from '../../theme/tokens';
 import { useTheme } from '../../theme/useTheme';
 import { AppText } from './AppText';
 import { Icon } from './Icon';
+import { WebDateInput } from './WebDateInput';
 
 /**
  * Yerel tarih seçici. Değer gün anahtarıdır ("2027-01-08"): saat/UTC kayması olmaz.
  * Geçmiş tarih seçilebilir; değer temizlenebilir (clearable=false ise zorunlu). maxDay verilirse sonrası seçilemez
- * (ör. gerçekleşmiş tahsilat bugünden ileri olamaz). iOS: satır içi takvim; Android: sistem iletişim kutusu.
+ * (ör. gerçekleşmiş tahsilat bugünden ileri olamaz). iOS: satır içi takvim; Android: sistem iletişim kutusu;
+ * web: tarayıcının tarih girişi (WebDateInput.web.tsx).
  */
 export function DateField({
   label,
@@ -65,6 +67,8 @@ export function DateField({
           <AppText tone={value ? 'default' : 'tertiary'} numberOfLines={1} style={{ flex: 1 }}>
             {value ? formatDateWithWeekday(value) : 'Tarih seçin'}
           </AppText>
+          {/* Web: tarayıcının tarih seçicisi (native'de bileşen hiçbir şey çizmez) */}
+          {Platform.OS === 'web' ? <WebDateInput label={label} value={value} onChange={onChange} maxDay={maxDay} /> : null}
         </Pressable>
         {value && clearable ? (
           <Pressable
