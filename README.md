@@ -6,11 +6,11 @@ Keşfiyat is an offline-first mobile application for tradespeople and small serv
 photo-based manual measurements, quotations, payments and installation planning in a single workflow.
 
 <p align="center">
-  <a href="https://kesfiyat.kesfiyat.workers.dev"><img src="docs/images/try-live-demo.svg" alt="Try Live Demo" width="232" height="52"></a>
+  <a href="https://kesfiyat.ozgenurozcan.com"><img src="docs/images/try-live-demo.svg" alt="Try Live Demo" width="232" height="52"></a>
 </p>
 <p align="center">
   <strong>Try Keşfiyat directly in your browser.</strong><br>
-  No installation or sign-up required. <sub>(<a href="https://kesfiyat.kesfiyat.workers.dev">kesfiyat.kesfiyat.workers.dev</a>)</sub>
+  No installation or sign-up required. <sub>(<a href="https://kesfiyat.ozgenurozcan.com">kesfiyat.ozgenurozcan.com</a>)</sub>
 </p>
 
 ## Overview
@@ -69,7 +69,7 @@ fictional sample data and a CC0 kitchen photo.</sub>
 
 ## Live demo
 
-The [live demo](https://kesfiyat.kesfiyat.workers.dev) is the same application code, built for the browser with Expo Web and
+The [live demo](https://kesfiyat.ozgenurozcan.com) is the same application code, built for the browser with Expo Web and
 published as static files.
 
 - **Interactive browser demo**: the real screens, repositories and finance engine, not a recording or a mock-up.
