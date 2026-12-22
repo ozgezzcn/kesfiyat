@@ -12,6 +12,8 @@
   "compatibility_date": "2026-12-20",
   "workers_dev": true,
   "preview_urls": false,
+  // Custom domain, kept in config so a deploy never detaches it. workers.dev stays enabled as well.
+  "routes": [{ "pattern": "kesfiyat.ozgenurozcan.com", "custom_domain": true }],
   "assets": {
     "directory": "../../dist-demo",
     "not_found_handling": "single-page-application",
